@@ -9,47 +9,47 @@ from compressor import (
     calculate_error
 )
 
-# STEP 1: Load the image
+# Load original image
 A = load_image("assets/sample.jpg")
 
-print("Image loaded successfully!")
-print("Image dimensions:", A.shape)
+print("Image loaded:", A.shape)
 
-# STEP 2: Apply SVD
+# Perform SVD only once
 U, S, VT = apply_svd(A)
 
-print("SVD decomposition completed!")
+print("SVD completed successfully!")
 
-# STEP 3: Select compression rank
-k = 50
+# Test different compression ranks
+ranks = [10, 25, 50, 100, 350]
 
-# STEP 4: Reconstruct image
-compressed = reconstruct_image(U, S, VT, k)
+# Avoid ranks larger than the available matrix dimensions
+ranks = [k for k in ranks if k <= min(A.shape)]
 
-# STEP 5: Calculate storage
-original, reduced = calculate_storage(A, k)
+# Display original image
+plt.figure(figsize=(12, 8))
 
-# STEP 6: Calculate error
-error = calculate_error(A, compressed)
-
-print("\n--- COMPRESSION RESULTS ---")
-print("Selected rank:", k)
-print("Original values:", original)
-print("Reduced representation values:", reduced)
-print("Reconstruction error:", error)
-
-# STEP 7: Display images
-plt.figure(figsize=(10, 5))
-
-plt.subplot(1, 2, 1)
+plt.subplot(2, 3, 1)
 plt.imshow(A, cmap="gray")
 plt.title("Original Image")
 plt.axis("off")
 
-plt.subplot(1, 2, 2)
-plt.imshow(compressed, cmap="gray")
-plt.title("SVD Compressed Image")
-plt.axis("off")
+# Test each rank
+for i, k in enumerate(ranks):
+
+    compressed = reconstruct_image(U, S, VT, k)
+
+    original, reduced = calculate_storage(A, k)
+
+    error = calculate_error(A, compressed)
+
+    print("\nRank:", k)
+    print("Stored values:", reduced)
+    print("Reconstruction error:", error)
+
+    plt.subplot(2, 3, i + 2)
+    plt.imshow(compressed, cmap="gray")
+    plt.title(f"Rank = {k}")
+    plt.axis("off")
 
 plt.tight_layout()
 plt.show()
